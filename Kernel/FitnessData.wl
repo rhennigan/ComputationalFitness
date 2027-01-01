@@ -270,7 +270,7 @@ fitnessDataGeoPosition[ fd_, _Missing ] :=
 
 fitnessDataGeoPosition[ fd_, ts: _TemporalData|_TimeSeries ] :=
     Module[ { values },
-        values = DeleteMissing @ Values @ ts;
+        values = DeleteMissing @ Normal @ Values @ ts;
         GeoPosition @ values /; MatchQ[ values, { __GeoPosition } ]
     ];
 

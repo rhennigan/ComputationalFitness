@@ -83,7 +83,7 @@ VerificationTest[
     TestID   -> "BasicExamples-3@@Tests/EnergySystemStrain.wlt:78,1-84,2"
 ]
 
-(* Test with TemporalData input *)
+(* Test with TimeSeries input *)
 VerificationTest[
     $powerData = FITImport[ "ExampleData/BikeRide.fit", "Power" ];
     EnergySystemStrain[ $powerData, $params ],
@@ -94,8 +94,8 @@ VerificationTest[
 
 (* Test with QuantityArray input *)
 VerificationTest[
-    $resampled = TimeSeriesResample[ $powerData, 1 ];
-    $values = $resampled[ "Values" ];
+    $resampled = TimeSeriesResample[ $powerData, Quantity[ 1, "Seconds" ] ];
+    $values = QuantityArray @ Normal @ $resampled[ "Values" ];
     EnergySystemStrain[ $values, $params ],
     _Association,
     SameTest -> MatchQ,

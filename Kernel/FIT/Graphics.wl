@@ -54,10 +54,10 @@ powerZonePlot[ power: _TimeSeries|_TemporalData ] :=
 
 powerZonePlot[ power: _TimeSeries|_TemporalData, ftp_? NumberQ ] :=
     Module[ { mean, top, dt, resampled, cf },
-        mean = Mean @ power;
+        mean = QuantityMagnitude[ Mean @ power, "Watts" ]; (* GridLines does not support Quantity for TimeSeries *)
         top  = Max[ 1.2 * Max @ power, Quantity[ 1.5 * ftp, "Watts" ] ];
         dt = QuantityMagnitude @ UnitConvert[ (power["LastDate"] - power["FirstDate"]) / 1600.0, "Seconds" ];
-        resampled = TimeSeriesResample[ power, dt ];
+        resampled = resampleSeconds[ power, dt ];
         cf = powerZonePlotCF @ ftp;
         DateListPlot[
             resampled,
@@ -76,7 +76,7 @@ powerZonePlot[ power: _TimeSeries|_TemporalData, ftp_? NumberQ ] :=
                         Directive[ Dashed, Gray ]
                     },
                     {
-                        Quantity[ ftp, "Watts" ],
+                        ftp,
                         Directive[ Gray ]
                     }
                 }
@@ -87,10 +87,10 @@ powerZonePlot[ power: _TimeSeries|_TemporalData, ftp_? NumberQ ] :=
 powerZonePlot[ power_, Automatic|None|_Missing ] :=
     Module[ { mean, top, dt, resampled },
         messageFailure[ "NoFTPValue" ];
-        mean = Mean @ power;
+        mean = QuantityMagnitude[ Mean @ power, "Watts" ]; (* GridLines does not support Quantity for TimeSeries *)
         top  = 1.2 * Max @ power;
         dt = QuantityMagnitude @ UnitConvert[ (power["LastDate"] - power["FirstDate"]) / 1600.0, "Seconds" ];
-        resampled = TimeSeriesResample[ power, dt ];
+        resampled = resampleSeconds[ power, dt ];
         DateListPlot[
             resampled,
             AspectRatio          -> 1 / 5,

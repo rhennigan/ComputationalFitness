@@ -15949,7 +15949,14 @@ Notebook[
                             RowBox[
                              {
                               RowBox[
-                               {"TimeSeriesResample", "[", RowBox[{"#2", ",", "30"}], "]"}
+                               {
+                                "TimeSeriesResample",
+                                "[",
+                                RowBox[
+                                 {"#2", ",", RowBox[{"Quantity", "[", RowBox[{"30", ",", "\"Seconds\""}], "]"}]}
+                                ],
+                                "]"
+                               }
                               ],
                               ",",
                               RowBox[{"PlotLabel", "->", "#1"}]

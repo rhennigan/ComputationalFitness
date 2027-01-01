@@ -17,7 +17,7 @@ A Wolfram Language paclet for importing and analyzing fitness data from smartwat
 
 ## Requirements
 
-- Wolfram Language 13.0 or later (Mathematica, Wolfram Desktop, or Wolfram Engine)
+- Wolfram Language 15.0 or later (Mathematica, Wolfram Desktop, or Wolfram Engine)
 
 ## Installation
 
