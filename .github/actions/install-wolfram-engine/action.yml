@@ -1,0 +1,19 @@
+name: Install Wolfram Engine
+description: Installs Wolfram Engine on Windows and macOS runners (Linux jobs use the Docker image instead)
+
+runs:
+  using: composite
+  steps:
+  - name: Install on Windows
+    if: runner.os == 'Windows'
+    shell: pwsh
+    run: |
+      winget install WolframEngine --silent --disable-interactivity --accept-package-agreements --accept-source-agreements
+      (Resolve-Path 'C:\Program Files\Wolfram Research\Wolfram Engine\*').Path >> $env:GITHUB_PATH
+
+  - name: Install on macOS
+    if: runner.os == 'macOS'
+    shell: bash
+    run: |
+      brew install --cask wolfram-engine
+      echo 'WOLFRAMSCRIPT_KERNELPATH=/Applications/Wolfram Engine.app/Contents/MacOS/WolframKernel' >> "$GITHUB_ENV"
