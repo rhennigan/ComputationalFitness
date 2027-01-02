@@ -44,12 +44,6 @@ DefinitionNotebookClient`PackageScope`$InspectionFunctions[ "Paclet", "PacletMan
         HoldPattern[ "TimeConstraint" -> 60 ] -> "TimeConstraint" -> 300
     ];
 
-(* Skip the check that the publisher can update this paclet, since it always fails when the cloud is unavailable: *)
-AppendTo[
-    DefinitionNotebookClient`$DisabledHints,
-    <| "MessageTag" -> "PublisherUpdateNotAllowed", "Level" -> All, "ID" -> All |>
-];
-
 (* ::**************************************************************************************************************:: *)
 (* ::Subsection::Closed:: *)
 (*Common Definitions*)
