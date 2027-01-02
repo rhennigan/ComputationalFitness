@@ -432,6 +432,13 @@ VerificationTest[
     TestID   -> "PropertiesAndRelations-4@@Tests/FITImport.wlt:402,1-407,2"
 ]
 
+VerificationTest[
+    DeleteMissing @ Normal @ FITImport[ "ExampleData/MonitoringFile.fit", "MonitoringInformation" ][ All, "LocalTimestamp" ],
+    { __DateObject },
+    SameTest -> MatchQ,
+    TestID   -> "PropertiesAndRelations-5"
+]
+
 (* ::**************************************************************************************************************:: *)
 (* ::Subsection:: *)
 (*Possible Issues*)
