@@ -144,12 +144,12 @@ These files are generated from the FIT SDK using the `Scripts/GenerateSourceFile
 
 ## CI/CD Pipeline
 
-The `.github/workflows/Check.yml` workflow:
+The `.github/workflows/Check.yml` workflow runs on pull requests and can also be started manually. It calls `.github/workflows/BuildAndTest.yml`, which is shared with the release workflow:
 1. Compiles C libraries for all platforms in parallel (Windows, macOS x86/ARM, Linux)
 2. Builds the paclet with all compiled artifacts
 3. Runs tests on all platforms
 
-Platform-specific compilation uses different Wolfram Engine versions and caching strategies for efficiency.
+Linux jobs use the `wolframresearch/wolframengine` Docker image. Windows and macOS jobs use `.github/actions/install-wolfram-engine`, which installs the latest version with `winget` or `brew`.
 
 ## Key Symbols
 

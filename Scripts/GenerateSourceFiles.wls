@@ -119,16 +119,12 @@ niceMessageName[ type_String ] :=
 (*fetchFitGen*)
 fetchFitGen // ClearAll;
 fetchFitGen[ sdkZipFile_, targetFile_ ] :=
-    Module[ { tmp },
+    Module[ { tmp, files },
         WithCleanup[
             tmp = CreateDirectory[ ],
             cicd`ConsoleLog @ SequenceForm[ "Extracting FitGen.exe from ", sdkZipFile ];
-            ExtractArchive[ sdkZipFile, tmp, "FitGen.exe" ];
-            cFile @ CopyFile[
-                FileNameJoin @ { tmp, "FitGen.exe" },
-                targetFile,
-                OverwriteTarget -> True
-            ],
+            files = cicd`ScriptConfirmMatch[ ExtractArchive[ sdkZipFile, tmp, "*FitGen.exe" ], { _String } ];
+            cFile @ CopyFile[ First @ files, targetFile, OverwriteTarget -> True ],
             DeleteDirectory[ tmp, DeleteContents -> True ]
         ]
     ];

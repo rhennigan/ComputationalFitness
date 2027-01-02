@@ -1,0 +1,123 @@
+# Shared by the Check and Release workflows
+name: Build and Test
+
+on:
+  workflow_call:
+
+env:
+  RESOURCE_PUBLISHER_TOKEN: ${{ secrets.RESOURCE_PUBLISHER_TOKEN }}
+  WOLFRAMSCRIPT_ENTITLEMENTID: ${{ secrets.WOLFRAMSCRIPT_ENTITLEMENTID }}
+
+jobs:
+
+  Compile:
+    name: Compile-${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy: &strategy
+      fail-fast: false
+      matrix:
+        include:
+        - system: Windows-x86-64
+          runner: windows-latest
+        - system: MacOSX-x86-64
+          runner: macos-15-intel
+        - system: MacOSX-ARM64
+          runner: macos-15
+        - system: Linux-x86-64
+          runner: ubuntu-latest
+          image: wolframresearch/wolframengine:15.0
+    container: &container
+      image: ${{ matrix.image }} # No container is used if this is empty
+      options: --user root
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Install Wolfram Engine
+      uses: ./.github/actions/install-wolfram-engine
+
+    - name: Install build tools
+      if: runner.os == 'Linux'
+      run: apt-get -y update && apt-get -y install build-essential
+
+    - name: Compile libraries
+      run: wolframscript -f Scripts/Compile.wls
+
+    - name: Upload libraries
+      uses: actions/upload-artifact@v7
+      with:
+        name: Libraries-${{ matrix.system }}
+        path: LibraryResources
+        retention-days: 1
+        if-no-files-found: error
+
+  BuildPaclet:
+    name: BuildPaclet
+    needs: [Compile]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: wolframresearch/wolframengine:15.0
+      options: --user root
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Download libraries
+      uses: actions/download-artifact@v8
+      with:
+        pattern: Libraries-*
+        path: LibraryResources
+        merge-multiple: true
+
+    - name: Build
+      run: wolframscript -f Scripts/BuildPaclet.wls
+
+    # Includes everything, since submitting the paclet needs more than just the build directory
+    - name: Upload paclet
+      uses: actions/upload-artifact@v7
+      with:
+        name: PacletBuildArtifact
+        path: ./*
+
+    - name: Upload stack data
+      if: always() && env.PACLET_STACK_HISTORY
+      uses: actions/upload-artifact@v7
+      with:
+        name: StackData-BuildPaclet
+        path: ${{ env.PACLET_STACK_HISTORY }}
+        retention-days: 1
+
+  Test:
+    name: Test-${{ matrix.system }}
+    needs: [BuildPaclet]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy: *strategy
+    container: *container
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Install Wolfram Engine
+      uses: ./.github/actions/install-wolfram-engine
+
+    - name: Download paclet
+      uses: actions/download-artifact@v8
+      with:
+        name: PacletBuildArtifact
+
+    - name: Test paclet
+      run: wolframscript -f Scripts/TestPaclet.wls
+
+    - name: Upload stack data
+      if: always() && env.PACLET_STACK_HISTORY
+      uses: actions/upload-artifact@v7
+      with:
+        name: StackData-Test-${{ matrix.system }}
+        path: ${{ env.PACLET_STACK_HISTORY }}
+        retention-days: 1
