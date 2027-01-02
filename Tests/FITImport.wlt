@@ -140,16 +140,23 @@ VerificationTest[
 
 VerificationTest[
     pos = FITImport[ "ExampleData/BikeRide.fit", "GeoPosition" ],
-    _TemporalData,
+    _TimeSeries,
     SameTest -> MatchQ,
     TestID   -> "BasicExamples-5@@Tests/FITImport.wlt:141,1-146,2"
 ]
 
 VerificationTest[
-    Values @ pos,
+    Normal @ Values @ pos,
     { __GeoPosition },
     SameTest -> MatchQ,
     TestID   -> "BasicExamples-6@@Tests/FITImport.wlt:148,1-153,2"
+]
+
+VerificationTest[
+    GeoPosition @ FITImport[ "ExampleData/BikeRide.fit" ],
+    GeoPosition[ { { _Real, _Real }, __ } ],
+    SameTest -> MatchQ,
+    TestID   -> "BasicExamples-FitnessData-GeoPosition"
 ]
 
 VerificationTest[
@@ -164,6 +171,25 @@ VerificationTest[
     _Legended,
     SameTest -> MatchQ,
     TestID   -> "BasicExamples-8@@Tests/FITImport.wlt:162,1-167,2"
+]
+
+(* The plot should include the full duration of the activity *)
+VerificationTest[
+    Max @ Cases[
+        FITImport[ "ExampleData/IndoorIntervals.fit", "PowerZonePlot" ],
+        GraphicsComplex[ pts_, ___ ] :> Subtract @@ Reverse @ MinMax @ pts[[ All, 1 ]],
+        Infinity
+    ],
+    _? (GreaterThan[ 5700 ]),
+    SameTest -> MatchQ,
+    TestID   -> "BasicExamples-PowerZonePlot-Duration"
+]
+
+(* Any remaining quantities would prevent the plot from rendering correctly *)
+VerificationTest[
+    FreeQ[ FITImport[ "ExampleData/IndoorIntervals.fit", "PowerZonePlot" ], _Quantity ],
+    True,
+    TestID   -> "BasicExamples-PowerZonePlot-NoQuantities"
 ]
 
 VerificationTest[

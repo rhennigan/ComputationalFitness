@@ -31,7 +31,7 @@ meanMaximalPowerCurve // beginDefinition;
 meanMaximalPowerCurve[ power_List? machineRealArrayQ          ] := machineRealArrayToMMP @ power;
 meanMaximalPowerCurve[ power_List? numberArrayQ               ] := numberArrayToMMP @ power;
 meanMaximalPowerCurve[ array_QuantityArray? ArrayQ            ] := quantityArrayToMMP @ array;
-meanMaximalPowerCurve[ timeSeries_TemporalData? temporalDataQ ] := temporalDataToMMP @ timeSeries;
+meanMaximalPowerCurve[ timeSeries_? temporalDataQ             ] := temporalDataToMMP @ timeSeries;
 meanMaximalPowerCurve[ data_FitnessData? FitnessDataQ         ] := fitnessDataToMMP @ data;
 meanMaximalPowerCurve[ file: _File | _String? FileExistsQ     ] := fileToMMP @ file;
 meanMaximalPowerCurve[ sources: { __ }                        ] := multiSourceToMMP @ sources;
@@ -172,10 +172,9 @@ compatibleUnitQ // endDefinition;
 (*temporalDataToMMP*)
 temporalDataToMMP // beginDefinition;
 
-temporalDataToMMP[ timeSeries_TemporalData ] := Enclose[
-    Module[ { resampled, values, result },
-        resampled = ConfirmMatch[ TimeSeriesResample[ timeSeries, 1 ], _TemporalData, "TimeSeriesResample" ];
-        values = ConfirmMatch[ resampled[ "Values" ], _QuantityArray? ArrayQ, "Values" ];
+temporalDataToMMP[ timeSeries_? temporalDataQ ] := Enclose[
+    Module[ { values, result },
+        values = ConfirmMatch[ temporalDataToPowerArray @ timeSeries, _QuantityArray? ArrayQ, "Values" ];
         result = ConfirmMatch[ quantityArrayToMMP @ values, _QuantityArray? ArrayQ, "PowerCurve" ];
         result
     ],
@@ -186,8 +185,39 @@ temporalDataToMMP // endDefinition;
 
 (* ::**************************************************************************************************************:: *)
 (* ::Subsubsection::Closed:: *)
+(*temporalDataToPowerArray*)
+temporalDataToPowerArray // beginDefinition;
+
+(* Gives power values at one second intervals: *)
+temporalDataToPowerArray[ timeSeries_? temporalDataQ ] := Enclose[
+    Module[ { resampled },
+        resampled = ConfirmBy[ resampleSeconds[ timeSeries, 1 ], temporalDataQ, "Resampled" ];
+        ConfirmMatch[ QuantityArray @ Normal @ resampled[ "Values" ], _QuantityArray? ArrayQ, "Values" ]
+    ],
+    throwInternalFailure
+];
+
+temporalDataToPowerArray // endDefinition;
+
+(* ::**************************************************************************************************************:: *)
+(* ::Subsubsection::Closed:: *)
+(*resampleSeconds*)
+resampleSeconds // beginDefinition;
+
+(* A plain number is treated as a number of days if the TimeSeries has dates, so units must be given explicitly: *)
+resampleSeconds[ timeSeries_TimeSeries, dt_? NumberQ ] /; timeSeries[ "DatesQ" ] :=
+    TimeSeriesResample[ timeSeries, Quantity[ dt, "Seconds" ] ];
+
+resampleSeconds[ timeSeries_, dt_? NumberQ ] :=
+    TimeSeriesResample[ timeSeries, dt ];
+
+resampleSeconds // endDefinition;
+
+(* ::**************************************************************************************************************:: *)
+(* ::Subsubsection::Closed:: *)
 (*temporalDataQ*)
 temporalDataQ // beginDefinition;
+temporalDataQ[ data_TimeSeries ] := TimeSeriesQ @ data;
 temporalDataQ[ data_TemporalData ] := System`Private`ValidQ @ Unevaluated @ data;
 temporalDataQ[ ___ ] := False;
 temporalDataQ // endDefinition;

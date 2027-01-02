@@ -273,7 +273,11 @@ functionCompileExportLibrary[ file_, function_ ] :=
         file,
         function,
         Check[
-            Block[ { $ProgressReporting = $EvaluationEnvironment =!= "Script" },
+            Block[
+                {
+                    $ProgressReporting = $EvaluationEnvironment =!= "Script",
+                    $RecursionLimit    = 8192 (* FITUsableColumns exceeds the default limit when compiling in 15.0+ *)
+                },
                 FunctionCompileExportLibrary[ file, function ]
             ],
             Failure[

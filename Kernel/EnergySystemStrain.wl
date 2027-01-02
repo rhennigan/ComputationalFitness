@@ -73,7 +73,7 @@ ComputationalFitness::MissingPower  = "No power data available in the input.";
      EnergySystemStrain[data, history]
 
    Arguments:
-     data    - Power data for a single activity. Can be a List, QuantityArray, TemporalData,
+     data    - Power data for a single activity. Can be a List, QuantityArray, TimeSeries,
                FitnessData object, or file path (String/File).
      history - Either:
                1) Historical training data used to estimate the athlete's CP, W', and PMax parameters
@@ -183,7 +183,7 @@ energySystemStrainWithParams[ power_List? numberArrayQ, cp_, wPrime_, pMax_, opt
 energySystemStrainWithParams[ array_QuantityArray? ArrayQ, cp_, wPrime_, pMax_, opts___ ] :=
     quantityArrayToStrain[ array, cp, wPrime, pMax, opts ];
 
-energySystemStrainWithParams[ timeSeries_TemporalData? temporalDataQ, cp_, wPrime_, pMax_, opts___ ] :=
+energySystemStrainWithParams[ timeSeries_? temporalDataQ, cp_, wPrime_, pMax_, opts___ ] :=
     temporalDataToStrain[ timeSeries, cp, wPrime, pMax, opts ];
 
 energySystemStrainWithParams[ data_FitnessData? FitnessDataQ, cp_, wPrime_, pMax_, opts___ ] :=
@@ -259,10 +259,9 @@ quantityArrayToStrain // endDefinition;
 (*temporalDataToStrain*)
 temporalDataToStrain // beginDefinition;
 
-temporalDataToStrain[ timeSeries_TemporalData, cp_, wPrime_, pMax_, opts___ ] := Enclose[
-    Module[ { resampled, values },
-        resampled = ConfirmMatch[ TimeSeriesResample[ timeSeries, 1 ], _TemporalData, "TimeSeriesResample" ];
-        values = ConfirmMatch[ resampled[ "Values" ], _QuantityArray? ArrayQ, "Values" ];
+temporalDataToStrain[ timeSeries_? temporalDataQ, cp_, wPrime_, pMax_, opts___ ] := Enclose[
+    Module[ { values },
+        values = ConfirmMatch[ temporalDataToPowerArray @ timeSeries, _QuantityArray? ArrayQ, "Values" ];
         ConfirmMatch[ quantityArrayToStrain[ values, cp, wPrime, pMax, opts ], _Association, "Result" ]
     ],
     throwInternalFailure

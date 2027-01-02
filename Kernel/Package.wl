@@ -100,6 +100,7 @@ GeneralUtilities`UnprotectAndClearAll[
     `recompileLibraries,
     `registeredFormatQ,
     `registerFormats,
+    `resampleSeconds,
     `secondsToQuantity, (* TODO: move to a dedicated Units.wl file *)
     `setFTP,
     `setIfUndefined,

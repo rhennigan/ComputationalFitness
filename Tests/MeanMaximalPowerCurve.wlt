@@ -89,6 +89,13 @@ VerificationTest[
     TestID   -> "PropertiesRelations-2@@Tests/MeanMaximalPowerCurve.wlt:85,1-90,2"
 ]
 
+VerificationTest[
+    MeanMaximalPowerCurve @ TemporalData[ FITImport[ "ExampleData/BikeLaps.fit", "Power" ][ "Path" ] ],
+    _QuantityArray? (Length @ # === 9055 &),
+    SameTest -> MatchQ,
+    TestID   -> "PropertiesRelations-TemporalData"
+]
+
 (* ::**************************************************************************************************************:: *)
 (* ::Subsection::Closed:: *)
 (*Possible Issues*)

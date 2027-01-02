@@ -35,7 +35,7 @@ estimateCriticalPowerParameters[ array_QuantityArray? ArrayQ, opts___ ] :=
 estimateCriticalPowerParameters[ power_List? numberArrayQ, opts___ ] :=
     numberArrayToParameters[ power, opts ];
 
-estimateCriticalPowerParameters[ timeSeries_TemporalData? temporalDataQ, opts___ ] :=
+estimateCriticalPowerParameters[ timeSeries_? temporalDataQ, opts___ ] :=
     temporalDataToParameters[ timeSeries, opts ];
 
 estimateCriticalPowerParameters[ data_FitnessData? FitnessDataQ, opts___ ] :=
@@ -114,7 +114,7 @@ numberArrayToParameters // endDefinition;
 (*temporalDataToParameters*)
 temporalDataToParameters // beginDefinition;
 
-temporalDataToParameters[ timeSeries_TemporalData, opts___ ] := Enclose[
+temporalDataToParameters[ timeSeries_? temporalDataQ, opts___ ] := Enclose[
     Module[ { mmpCurve },
         mmpCurve = ConfirmMatch[ MeanMaximalPowerCurve @ timeSeries, _QuantityArray? ArrayQ, "MMP" ];
         ConfirmMatch[ quantityArrayToParameters[ mmpCurve, opts ], _Association, "Result" ]
