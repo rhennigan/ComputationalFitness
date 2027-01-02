@@ -606,8 +606,19 @@ makeFitnessDataOutputForm // endDefinition;
 (* ::**************************************************************************************************************:: *)
 (* ::Subsection::Closed:: *)
 (*bytesToQuantity*)
-bytesToQuantity // ClearAll;
-bytesToQuantity := bytesToQuantity = ResourceFunction[ "BytesToQuantity", "Function" ];
+bytesToQuantity // beginDefinition;
+
+bytesToQuantity[ n_Integer ] := UnitConvert[
+    Quantity[ 1.0 * n, "Bytes" ],
+    Which[
+        n < 10^3, "Bytes",
+        n < 10^6, "Kilobytes",
+        n < 10^9, "Megabytes",
+        True    , "Gigabytes"
+    ]
+];
+
+bytesToQuantity // endDefinition;
 
 (* ::**************************************************************************************************************:: *)
 (* ::Section::Closed:: *)

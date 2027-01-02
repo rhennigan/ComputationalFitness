@@ -2600,12 +2600,24 @@ secondsToTimeObject[ ___ ] := Missing[ "NotAvailable" ];
 (* ::**************************************************************************************************************:: *)
 (* ::Subsubsection::Closed:: *)
 (*secondsToQuantity*)
-secondsToQuantity[ n_ ] := secondsToQuantity0[ 1.0 * n ];
+(* Uses up to three units, e.g. 3 hours, 10 minutes and 54.5 seconds. This is a simple version of
+   https://resources.wolframcloud.com/FunctionRepository/resources/SecondsToQuantity *)
+secondsToQuantity // ClearAll;
+secondsToQuantity[ q_Quantity ] := secondsToQuantity @ QuantityMagnitude[ q, "Seconds" ];
+secondsToQuantity[ n_? Negative ] := -secondsToQuantity[ -n ];
+secondsToQuantity[ n_ ] := UnitConvert[ Quantity[ 1.0 * n, "Seconds" ], durationUnits @ n ];
 
-secondsToQuantity0 := secondsToQuantity0 =
-    Block[ { PrintTemporary },
-        ResourceFunction[ "SecondsToQuantity", "Function" ]
-    ];
+durationUnits // ClearAll;
+durationUnits[ n_ ] := Which[
+    n >= 31536000   , MixedUnit @ { "Years" , "Months" , "Days"    },
+    n >= 2628000    , MixedUnit @ { "Months", "Days"   , "Hours"   },
+    n >= 86400      , MixedUnit @ { "Days"  , "Hours"  , "Minutes" },
+    n >= 3600       , MixedUnit @ { "Hours" , "Minutes", "Seconds" },
+    n >= 60         , MixedUnit @ { "Minutes", "Seconds" },
+    n >= 1 || n == 0, "Seconds",
+    n >= 0.001      , "Milliseconds",
+    True            , "Microseconds"
+];
 
 (* ::**************************************************************************************************************:: *)
 (* ::Section::Closed:: *)
