@@ -1462,9 +1462,10 @@ defaultFunction[ as_Association ] :=
         commentFormula @ as[ "Comment" ]
     ];
 
-defaultFunction[ enum_List    , _ ] := enum;
-defaultFunction[ "fitMissing" , _ ] := "fitMissing";
-defaultFunction[ "fitDateTime", _ ] := "fitDateTime";
+defaultFunction[ enum_List          , _ ] := enum;
+defaultFunction[ "fitMissing"       , _ ] := "fitMissing";
+defaultFunction[ "fitDateTime"      , _ ] := "fitDateTime";
+defaultFunction[ "fitLocalTimestamp", _ ] := "fitLocalTimestamp";
 
 (* Special Function Types *)
 defaultFunction[ tf_, "0.7111111 * degrees + 0"    ] := { "fitQuantity", tf, "AngularDegrees"           , 0.7111111 , 0    };

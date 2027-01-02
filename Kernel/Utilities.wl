@@ -455,21 +455,33 @@ messageFailure[ t_String, args___ ] :=
     ];
 
 messageFailure[ args___ ] :=
-    Module[ { quiet, message },
-        quiet   = If[ TrueQ @ $failed, Quiet, Identity ];
-        message = messageFailure0;
+    Module[ { quiet },
+        quiet = If[ TrueQ @ $failed, Quiet, Identity ];
         WithCleanup[
-            StackInhibit @ quiet @ message @ args,
+            StackInhibit @ quiet @ messageFailure0 @ args,
             $failed = True
         ]
     ];
 
 messageFailure // endDefinition;
 
-messageFailure0 := messageFailure0 =
-    Block[ { PrintTemporary },
-        ResourceFunction[ "MessageFailure", "Function" ]
-    ];
+(* ::**************************************************************************************************************:: *)
+(* ::Subsubsection::Closed:: *)
+(*messageFailure0*)
+(* Issues a message and gives the corresponding Failure. This is a simple version of
+   https://resources.wolframcloud.com/FunctionRepository/resources/MessageFailure *)
+messageFailure0 // beginDefinition;
+messageFailure0 // Attributes = { HoldFirst };
+
+messageFailure0[ msg: MessageName[ sym_Symbol, tag_String ], params___ ] := (
+    Message[ msg, params ];
+    Failure[
+        SymbolName @ Unevaluated @ sym <> "::" <> tag,
+        <| "MessageParameters" :> { params }, "MessageTemplate" :> msg |>
+    ]
+);
+
+messageFailure0 // endDefinition;
 
 (* ::**************************************************************************************************************:: *)
 (* ::Subsection::Closed:: *)
